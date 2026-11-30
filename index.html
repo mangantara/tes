@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadwal Sumatif Kelas V</title>
+<style>
+  :root{
+    --navy:#0f1f4a; --navy2:#16296a; --gold:#facc15; --teal:#2dd4bf;
+    --amber:#fbbf24; --red:#ef4444; --ink:#eaf0ff; --mute:#8fa0cc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:radial-gradient(1200px 700px at 20% 0%,#1d3a8a 0%,var(--navy) 55%,#091233 100%);
+    color:var(--ink); overflow:hidden;
+  }
+  .wrap{height:100vh;display:grid;grid-template-rows:auto 1fr;padding:2.2vh 2.6vw;gap:2vh}
+  header{display:flex;justify-content:space-between;align-items:center}
+  header h1{font-size:clamp(18px,2.6vw,44px);letter-spacing:.04em}
+  header h1 span{color:var(--gold)}
+  header small{display:block;font-size:clamp(11px,1.1vw,18px);color:var(--mute);letter-spacing:.12em;margin-top:.4vh}
+  #fs{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--ink);
+      padding:.8vh 1.2vw;border-radius:10px;font-size:clamp(11px,1vw,16px);cursor:pointer}
+  #fs:hover{background:rgba(255,255,255,.16)}
+  main{display:grid;grid-template-columns:1.25fr 1fr;gap:2.4vw;min-height:0}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+        border-radius:22px;padding:3vh 2.2vw;backdrop-filter:blur(6px);min-height:0}
+
+  /* kiri */
+  .left{display:flex;flex-direction:column;justify-content:space-between;gap:2vh}
+  .dateline{font-size:clamp(14px,1.9vw,32px);color:var(--gold);font-weight:700}
+  .clock{font-size:clamp(48px,9vw,160px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .clock .s{font-size:.45em;color:var(--mute);margin-left:.15em}
+  .now{border-radius:18px;padding:2.4vh 1.8vw;background:rgba(0,0,0,.25);border:2px solid transparent;transition:.3s}
+  .now .lbl{font-size:clamp(12px,1.3vw,22px);color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+  .now .mapel{font-size:clamp(26px,4.2vw,76px);font-weight:800;line-height:1.1;margin:.8vh 0}
+  .now .range{font-size:clamp(14px,1.8vw,30px);color:var(--mute)}
+  .count{font-size:clamp(40px,7vw,128px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;margin-top:1.4vh}
+  .bar{height:1.3vh;background:rgba(255,255,255,.12);border-radius:99px;margin-top:2vh;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .6s linear,background .3s}
+  .now.ujian{border-color:rgba(250,204,21,.5)}
+  .now.istirahat{border-color:rgba(45,212,191,.6)}
+  .now.istirahat .mapel,.now.istirahat .count{color:var(--teal)}
+  .now.istirahat .bar i{background:var(--teal)}
+  .now.warn{border-color:var(--amber)} .now.warn .count{color:var(--amber)} .now.warn .bar i{background:var(--amber)}
+  .now.crit{border-color:var(--red);animation:pulse 1s ease-in-out infinite}
+  .now.crit .count{color:var(--red)} .now.crit .bar i{background:var(--red)}
+  .now.idle .mapel{color:var(--gold)}
+  @keyframes pulse{50%{box-shadow:0 0 0 .8vw rgba(239,68,68,.25)}}
+
+  /* kanan */
+  .right{display:flex;flex-direction:column;gap:1.6vh;overflow:hidden}
+  .right h2{font-size:clamp(14px,1.6vw,26px);color:var(--gold);letter-spacing:.08em}
+  .list{display:flex;flex-direction:column;gap:1.2vh;flex:1;min-height:0}
+  .row{flex:1;display:grid;grid-template-columns:auto 1fr auto;gap:1.2vw;align-items:center;
+       padding:0 1.4vw;border-radius:14px;background:rgba(255,255,255,.05);border:2px solid transparent;min-height:0}
+  .row .t{font-size:clamp(12px,1.35vw,23px);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row .m{font-size:clamp(15px,1.9vw,32px);font-weight:700}
+  .row .st{font-size:clamp(10px,.95vw,16px);padding:.4vh .8vw;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mute);white-space:nowrap}
+  .row.brk .m{color:var(--teal);font-weight:500}
+  .row.done{opacity:.4} .row.done .m{text-decoration:line-through}
+  .row.cur{background:rgba(250,204,21,.16);border-color:var(--gold)}
+  .row.cur.brk{background:rgba(45,212,191,.14);border-color:var(--teal)}
+  .row.cur .st{background:var(--gold);color:#1a1a1a;font-weight:700}
+  .row.cur.brk .st{background:var(--teal)}
+  .tabs{display:flex;gap:.5vw;flex-wrap:wrap}
+  .tabs button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:var(--ink);
+       padding:.6vh .9vw;border-radius:99px;font-size:clamp(10px,.95vw,16px);cursor:pointer}
+  .tabs button.on{background:var(--gold);color:#1a1a1a;border-color:var(--gold);font-weight:700}
+
+  @media (max-width:820px){
+    body{overflow:auto} .wrap{height:auto;min-height:100vh}
+    main{grid-template-columns:1fr} .row{padding:1.6vh 3vw}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>JADWAL <span>SUMATIF</span> KELAS V</h1>
+      <small>SD NEGERI 9 PADANGSAMBIAN • AKHIR SEMESTER I • TA 2026/2027</small>
+    </div>
+    <button id="fs" title="Layar penuh (F)">⛶ Layar penuh</button>
+  </header>
+
+  <main>
+    <section class="card left">
+      <div>
+        <div class="dateline" id="dateline"></div>
+        <div class="clock" id="clock"></div>
+      </div>
+      <div class="now" id="now">
+        <div class="lbl" id="lbl"></div>
+        <div class="mapel" id="mapel"></div>
+        <div class="range" id="range"></div>
+        <div class="count" id="count"></div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+    </section>
+
+    <section class="card right">
+      <h2 id="daytitle"></h2>
+      <div class="list" id="list"></div>
+      <div class="tabs" id="tabs"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ====== DATA JADWAL (edit di sini bila ada perubahan) ====== */
+const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const DAYS = [
+  {date:"2026-11-30", s:[["07:30","08:45","Pendidikan Agama dan Budi Pekerti"],["08:45","09:15","Istirahat"],["09:15","10:30","Bahasa Indonesia"],["10:30","10:45","Istirahat"],["10:45","12:00","Seni"]]},
+  {date:"2026-12-01", s:[["07:30","08:45","Pendidikan Pancasila"],["08:45","09:15","Istirahat"],["09:15","10:30","IPAS"],["10:30","10:45","Istirahat"],["10:45","12:00","Bahasa Inggris"]]},
+  {date:"2026-12-02", s:[["07:30","08:45","Matematika"],["08:45","09:15","Istirahat"],["09:15","10:30","Bahasa Bali"],["10:30","10:45","Istirahat"],["10:45","12:00","PJOK"]]},
+  {date:"2026-12-03", s:[["07:30","09:15","Kokurikuler"],["09:15","09:45","Istirahat"],["09:45","11:30","Kokurikuler"]]},
+  {date:"2026-12-04", s:[["07:30","09:15","Ekstrakurikuler"],["09:15","09:45","Istirahat"],["09:45","11:30","Ekstrakurikuler"]]},
+];
+const WARN_MIN = 10, CRIT_MIN = 5;   // peringatan warna (menit sisa)
+/* ============================================================ */
+
+// Simulasi waktu: tambahkan ?t=2026-12-01T09:20 di alamat halaman
+const sim = new URLSearchParams(location.search).get("t");
+const offset = sim ? (new Date(sim) - new Date()) : 0;
+const nowDate = () => new Date(Date.now() + offset);
+
+const $ = id => document.getElementById(id);
+const p2 = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const toSec = hm => { const [h,m] = hm.split(":").map(Number); return h*3600+m*60; };
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return `${p2(Math.floor(s/3600))}:${p2(Math.floor(s%3600/60))}:${p2(s%60)}`; };
+const dlong = iso => { const d = new Date(iso+"T00:00:00"); return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`; };
+
+let viewIdx = null;      // null = otomatis
+function autoIdx(now){
+  const today = ymd(now);
+  let i = DAYS.findIndex(d => d.date === today);
+  if (i >= 0) {
+    const last = DAYS[i].s[DAYS[i].s.length-1][1];
+    const secs = now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+    if (secs >= toSec(last) && i < DAYS.length-1) return {idx:i, finished:true};
+    return {idx:i, finished:secs >= toSec(last)};
+  }
+  const next = DAYS.findIndex(d => d.date > today);
+  return {idx: next >= 0 ? next : DAYS.length-1, finished:false, off:true};
+}
+
+function buildTabs(){
+  $("tabs").innerHTML = "";
+  const mk = (label, val) => {
+    const b = document.createElement("button");
+    b.textContent = label; b.dataset.v = val;
+    b.onclick = () => { viewIdx = val === "auto" ? null : Number(val); tick(); };
+    $("tabs").appendChild(b);
+  };
+  mk("Otomatis","auto");
+  DAYS.forEach((d,i)=>mk(HARI[new Date(d.date+"T00:00:00").getDay()],i));
+}
+
+function tick(){
+  const now = nowDate();
+  const secs = now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+  $("dateline").textContent = dlong(ymd(now));
+  $("clock").innerHTML = `${p2(now.getHours())}:${p2(now.getMinutes())}<span class="s">${p2(now.getSeconds())}</span>`;
+
+  const a = autoIdx(now);
+  const idx = viewIdx ?? a.idx;
+  const day = DAYS[idx];
+  const isToday = day.date === ymd(now);
+  document.querySelectorAll("#tabs button").forEach(b=>{
+    b.classList.toggle("on", (viewIdx===null && b.dataset.v==="auto") || (viewIdx!==null && Number(b.dataset.v)===viewIdx));
+  });
+
+  $("daytitle").textContent = dlong(day.date).toUpperCase();
+  let cur = -1;
+  $("list").innerHTML = day.s.map(([a1,b1,m],i)=>{
+    const brk = m === "Istirahat";
+    let cls = "row"+(brk?" brk":""), st = "";
+    if (isToday){
+      if (secs >= toSec(b1)) { cls += " done"; st = "Selesai"; }
+      else if (secs >= toSec(a1)) { cls += " cur"; st = brk ? "Istirahat" : "Berlangsung"; cur = i; }
+    }
+    return `<div class="${cls}"><div class="t">${a1.replace(":",".")} – ${b1.replace(":",".")}</div><div class="m">${m}</div><div class="st" style="${st?"":"visibility:hidden"}">${st||"-"}</div></div>`;
+  }).join("");
+
+  const now_ = $("now"), bar = $("bar");
+  now_.className = "now";
+  if (isToday && cur >= 0){
+    const [s1,e1,m] = day.s[cur];
+    const total = toSec(e1)-toSec(s1), left = toSec(e1)-secs, brk = m==="Istirahat";
+    $("lbl").textContent = brk ? "Sedang istirahat" : "Sedang berlangsung";
+    $("mapel").textContent = m;
+    $("range").textContent = `${s1.replace(":",".")} – ${e1.replace(":",".")}  •  ${brk?"Kembali ke kelas dalam":"Sisa waktu"}`;
+    $("count").textContent = fmt(left);
+    bar.style.width = (100 - left/total*100)+"%";
+    now_.classList.add(brk?"istirahat":"ujian");
+    if (!brk){ if (left <= CRIT_MIN*60) now_.classList.add("crit"); else if (left <= WARN_MIN*60) now_.classList.add("warn"); }
+  } else if (isToday && secs < toSec(day.s[0][0])){
+    $("lbl").textContent = "Hari ini dimulai pukul " + day.s[0][0].replace(":",".");
+    $("mapel").textContent = day.s[0][2];
+    $("range").textContent = "Dimulai dalam";
+    $("count").textContent = fmt(toSec(day.s[0][0])-secs);
+    bar.style.width = "0%"; now_.classList.add("idle");
+  } else if (isToday){
+    $("lbl").textContent = "Hari ini";
+    $("mapel").textContent = "Selesai. Terima kasih!";
+    const nx = DAYS[idx+1];
+    $("range").textContent = nx ? `Berikutnya: ${dlong(nx.date)}` : "Sumatif semester ini telah selesai";
+    $("count").textContent = "✓"; bar.style.width = "100%"; now_.classList.add("idle");
+  } else {
+    $("lbl").textContent = "Menampilkan jadwal";
+    $("mapel").textContent = HARI[new Date(day.date+"T00:00:00").getDay()]+", "+new Date(day.date+"T00:00:00").getDate()+" "+BULAN[new Date(day.date+"T00:00:00").getMonth()];
+    $("range").textContent = day.date > ymd(now) ? "Belum dimulai" : "Sudah lewat";
+    $("count").textContent = "–"; bar.style.width = "0%"; now_.classList.add("idle");
+  }
+}
+
+$("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+addEventListener("keydown", e => { if (e.key==="f"||e.key==="F") $("fs").click(); });
+buildTabs(); tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
